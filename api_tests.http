@@ -1,0 +1,245 @@
+### VPN管理系统API测试
+
+#### 环境变量
+@baseUrl = http://localhost:8787
+@jwtToken = {{login.response.body.data.token}}
+
+### 用户认证
+
+#### 用户登录
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin123"
+}
+
+> {%
+    client.test("Login successful", function() {
+        client.assert(response.status === 200, "Response status is not 200");
+        client.assert(response.body.data.token, "Token not found in response");
+        client.global.set("jwtToken", response.body.data.token);
+    });
+%}
+
+### 用户管理
+
+#### 获取当前用户信息
+GET {{baseUrl}}/api/user/profile
+Authorization: Bearer {{jwtToken}}
+
+#### 更新用户信息
+PUT {{baseUrl}}/api/user/profile
+Authorization: Bearer {{jwtToken}}
+Content-Type: application/json
+
+{
+  "email": "admin@example.com",
+  "phone": "13800138000"
+}
+
+#### 修改密码
+POST {{baseUrl}}/api/user/change-password
+Authorization: Bearer {{jwtToken}}
+Content-Type: application/json
+
+{
+  "oldPassword": "admin123",
+  "newPassword": "newpassword123"
+}
+
+### 套餐管理
+
+#### 获取套餐列表
+GET {{baseUrl}}/api/plans
+
+#### 获取套餐详情
+GET {{baseUrl}}/api/plans/1
+
+### 订单管理
+
+#### 创建订单
+POST {{baseUrl}}/api/orders/create
+Authorization: Bearer {{jwtToken}}
+Content-Type: application/json
+
+{
+  "planId": 1,
+  "paymentMethod": "alipay"
+}
+
+#### 获取订单列表
+GET {{baseUrl}}/api/orders
+Authorization: Bearer {{jwtToken}}
+
+#### 获取订单详情
+GET {{baseUrl}}/api/orders/1
+Authorization: Bearer {{jwtToken}}
+
+### 支付管理
+
+#### 创建支付
+POST {{baseUrl}}/api/payment/create
+Authorization: Bearer {{jwtToken}}
+Content-Type: application/json
+
+{
+  "orderId": 1,
+  "paymentMethod": "alipay"
+}
+
+#### 查询支付状态
+GET {{baseUrl}}/api/payment/status/1
+Authorization: Bearer {{jwtToken}}
+
+### 兑换码管理
+
+#### 使用兑换码
+POST {{baseUrl}}/api/redemption/use
+Authorization: Bearer {{jwtToken}}
+Content-Type: application/json
+
+{
+  "code": "WELCOME10"
+}
+
+### 节点管理
+
+#### 获取服务器节点列表
+GET {{baseUrl}}/api/servers
+Authorization: Bearer {{jwtToken}}
+
+#### 获取节点详情
+GET {{baseUrl}}/api/servers/1
+Authorization: Bearer {{jwtToken}}
+
+### 推广分销
+
+#### 获取推广信息
+GET {{baseUrl}}/api/referral/info
+Authorization: Bearer {{jwtToken}}
+
+#### 获取佣金明细
+GET {{baseUrl}}/api/referral/commissions
+Authorization: Bearer {{jwtToken}}
+
+#### 提现佣金
+POST {{baseUrl}}/api/referral/withdraw
+Authorization: Bearer {{jwtToken}}
+Content-Type: application/json
+
+{
+  "amount": 100,
+  "method": "alipay",
+  "account": "test@example.com",
+  "realName": "测试用户"
+}
+
+### 财务管理
+
+#### 获取财务概览
+GET {{baseUrl}}/api/finance/overview
+Authorization: Bearer {{jwtToken}}
+
+#### 获取交易记录
+GET {{baseUrl}}/api/finance/transactions
+Authorization: Bearer {{jwtToken}}
+
+#### 充值
+POST {{baseUrl}}/api/finance/recharge
+Authorization: Bearer {{jwtToken}}
+Content-Type: application/json
+
+{
+  "amount": 100,
+  "paymentMethod": "alipay"
+}
+
+### 管理员功能
+
+#### 获取仪表板数据
+GET {{baseUrl}}/api/admin/dashboard
+Authorization: Bearer {{jwtToken}}
+
+#### 获取用户列表
+GET {{baseUrl}}/api/admin/users
+Authorization: Bearer {{jwtToken}}
+
+#### 获取用户详情
+GET {{baseUrl}}/api/admin/users/1
+Authorization: Bearer {{jwtToken}}
+
+#### 更新用户状态
+PUT {{baseUrl}}/api/admin/users/1/status
+Authorization: Bearer {{jwtToken}}
+Content-Type: application/json
+
+{
+  "status": 0
+}
+
+#### 获取订单列表
+GET {{baseUrl}}/api/admin/orders
+Authorization: Bearer {{jwtToken}}
+
+#### 获取系统设置
+GET {{baseUrl}}/api/admin/settings
+Authorization: Bearer {{jwtToken}}
+
+#### 更新系统设置
+PUT {{baseUrl}}/api/admin/settings
+Authorization: Bearer {{jwtToken}}
+Content-Type: application/json
+
+{
+  "site_name": "VPN管理系统",
+  "site_description": "一个专业的VPN管理系统"
+}
+
+### 数据统计
+
+#### 获取用户增长趋势
+GET {{baseUrl}}/api/statistics/user-growth?period=30
+Authorization: Bearer {{jwtToken}}
+
+#### 获取收入趋势
+GET {{baseUrl}}/api/statistics/revenue-trend?period=30
+Authorization: Bearer {{jwtToken}}
+
+#### 获取套餐销售统计
+GET {{baseUrl}}/api/statistics/plan-sales?period=30
+Authorization: Bearer {{jwtToken}}
+
+#### 获取支付方式统计
+GET {{baseUrl}}/api/statistics/payment-methods?period=30
+Authorization: Bearer {{jwtToken}}
+
+#### 获取用户地区分布
+GET {{baseUrl}}/api/statistics/user-distribution
+Authorization: Bearer {{jwtToken}}
+
+#### 获取服务器负载统计
+GET {{baseUrl}}/api/statistics/server-load
+Authorization: Bearer {{jwtToken}}
+
+### 错误测试
+
+#### 未授权访问
+GET {{baseUrl}}/api/user/profile
+
+#### 无效的JWT
+GET {{baseUrl}}/api/user/profile
+Authorization: Bearer invalid_token
+
+#### 不存在的资源
+GET {{baseUrl}}/api/nonexistent-endpoint
+
+#### 参数验证错误
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "",
+  "password": ""
+}
